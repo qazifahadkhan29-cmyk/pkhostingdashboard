@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - PKHosting</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="login"><div class="card">
+  <div class="brand" style="color:#10261c;padding:0 0 6px">PK<span style="color:#0f7a45">Hosting</span></div>
+  <p class="sub" style="margin-bottom:6px">Hosting management dashboard</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+  <form method="post">
+    <label>Username</label><input name="username" autofocus required>
+    <label>Password</label><input name="password" type="password" required>
+    <p><button class="btn" style="width:100%;margin-top:10px">Sign in</button></p>
+  </form></div></div></body></html>

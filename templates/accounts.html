@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Accounts{% endblock %}{% block refresh %}8{% endblock %}
+{% block content %}
+<h1>Hosting accounts</h1><p class="sub">All customers on this server.</p>
+<p><a class="btn" href="{{ url_for('provision') }}">+ New account</a></p>
+<div class="card"><table><tr><th>Domain</th><th>Customer</th><th>Plan</th><th>User</th><th>Status</th><th>Last backup</th></tr>
+{% for a in accounts %}<tr><td><a href="{{ url_for('account_detail', account_id=a.id) }}"><b>{{ a.domain }}</b></a></td><td>{{ a.customer_name }}<div class="muted" style="font-size:12.5px">{{ a.email }}</div></td>
+<td>{{ a.plan_name }} <span class="muted">({{ a.price_pkr|pkr }})</span></td><td class="mono">{{ a.username }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td class="muted">{{ a.last_backup or '-' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No accounts yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

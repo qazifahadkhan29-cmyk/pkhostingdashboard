@@ -1,0 +1,6 @@
+<table><tr><th>#</th><th>Created</th><th>Type</th><th>Size</th><th>Off-site</th><th></th></tr>
+{% for b in backups %}<tr><td>{{ b.id }}</td><td>{{ b.created_at }}{% if not (acc is defined) %}<div class="mono muted">{{ b.domain }}</div>{% endif %}</td><td>{{ b.kind }}</td><td>{{ b.size_bytes|filesize }}</td>
+<td><span class="badge {{ b.status }}">{{ 'verified' if b.status=='protected' else b.status.replace('_',' ') }}</span>{% if b.error %}<div class="muted" style="font-size:12px">{{ b.error }}</div>{% endif %}</td>
+<td style="white-space:nowrap"><a class="btn ghost small" href="{{ url_for('backup_download', backup_id=b.id) }}">Download</a>
+<form method="post" class="inline" action="{{ url_for('backup_restore', backup_id=b.id) }}" onsubmit="return confirm('Restore this backup? Current website files will be replaced.')"><button class="btn small">Restore</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No backups yet.</td></tr>{% endfor %}</table>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Jobs{% endblock %}{% block refresh %}5{% endblock %}
+{% block content %}
+<h1>Provisioning jobs</h1><p class="sub">Every automated build, with its full step log.</p>
+<div class="card"><table><tr><th>#</th><th>Domain</th><th>Status</th><th>Started</th><th>Finished</th></tr>
+{% for j in jobs %}<tr><td>{{ j.id }}</td><td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ j.domain }}</a></td><td><span class="badge {{ j.status }}">{{ j.status }}</span></td><td class="muted">{{ j.created_at }}</td><td class="muted">{{ j.finished_at or '-' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No jobs yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} - PKHosting</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body data-refresh="{% block refresh %}0{% endblock %}">
+<aside>
+  <div class="brand">PK<span>Hosting</span></div>
+  {% set ep = request.endpoint %}
+  <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep=='dashboard' }}">Overview</a>
+  <a href="{{ url_for('provision') }}" class="{{ 'on' if ep=='provision' }}">New account</a>
+  <a href="{{ url_for('accounts') }}" class="{{ 'on' if ep in ('accounts','account_detail') }}">Accounts</a>
+  <a href="{{ url_for('jobs') }}" class="{{ 'on' if ep in ('jobs','job_detail') }}">Provisioning jobs</a>
+  <a href="{{ url_for('backups_page') }}" class="{{ 'on' if ep=='backups_page' }}">Backups</a>
+  <a href="{{ url_for('monitoring') }}" class="{{ 'on' if ep=='monitoring' }}">Server health</a>
+  <a href="{{ url_for('emails') }}" class="{{ 'on' if ep=='emails' }}">Email outbox</a>
+  <div class="sep"></div>
+  <a href="{{ url_for('logout') }}">Sign out</a>
+</aside>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

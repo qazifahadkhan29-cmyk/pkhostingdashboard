@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Server health{% endblock %}{% block refresh %}4{% endblock %}
+{% block content %}
+<h1>Self-healing server monitoring</h1>
+<p class="sub">Checked every {{ interval }}s ({{ mode }} mode). A failed service is restarted automatically; after 3 failed restarts the admin is alerted.</p>
+<div class="card"><table><tr><th>Service</th><th>Status</th><th>Auto-restarts</th><th>Last check</th><th>Detail</th><th>Test / fix</th></tr>
+{% for s in services %}<tr><td><b>{{ s.name }}</b><div class="mono muted">{{ s.unit }}</div></td><td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+<td>{{ s.restarts }}</td><td class="muted">{{ s.last_check or '-' }}</td><td class="muted">{{ s.detail }}</td>
+<td style="white-space:nowrap">
+  <form class="inline" method="post" action="{{ url_for('service_crash', service_id=s.id) }}"><button class="btn ghost small">Simulate crash</button></form>
+  <form class="inline" method="post" action="{{ url_for('service_crash', service_id=s.id) }}"><input type="hidden" name="hard" value="1"><button class="btn ghost small">Hard failure</button></form>
+  <form class="inline" method="post" action="{{ url_for('service_restart', service_id=s.id) }}"><button class="btn small">Restart</button></form></td></tr>{% endfor %}</table></div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h2>Resources</h2>
+  {% if latest %}{% for label, key in (('CPU','cpu'),('Memory','ram'),('Disk','disk')) %}{% set v = latest[key] %}
+  <div style="display:flex;justify-content:space-between"><span>{{ label }}</span><b>{{ '%.0f'|format(v) }}%</b></div>
+  <div class="meter"><i class="{{ 'vhi' if v>=90 else 'hi' if v>=75 }}" style="width:{{ v }}%"></i></div>
+  <svg class="spark" viewBox="0 0 240 48" preserveAspectRatio="none" style="margin-bottom:10px"><polyline points="{{ spark(hist|map(attribute=key)|list) }}"/></svg>{% endfor %}
+  {% else %}<p class="muted">Collecting first samples...</p>{% endif %}</div>
+<div class="card"><h2>Incident log</h2><table>
+{% for i in incidents %}<tr><td>{{ i.service }}<div class="muted" style="font-size:12.5px">{{ i.created_at }}</div></td>
+<td><span class="badge {{ 'resolved' if i.resolved_at else i.severity }}">{{ 'resolved' if i.resolved_at else 'open' }}</span></td>
+<td class="muted">{{ i.message }}{% if i.action %}<br><b style="color:#0f7a45">{{ i.action }}</b>{% endif %}</td></tr>
+{% else %}<tr><td class="muted">No incidents yet. Use "Simulate crash" to see self-healing in action.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

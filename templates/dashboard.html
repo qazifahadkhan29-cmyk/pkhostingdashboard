@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Overview{% endblock %}{% block refresh %}6{% endblock %}
+{% block content %}
+<h1>Overview</h1><p class="sub">Provisioning, backups and server health at a glance.</p>
+<div class="grid g4">
+  <div class="card stat"><div class="n">{{ stats.accounts }}</div><div class="l">Active hosting accounts</div></div>
+  <div class="card stat"><div class="n">{{ stats.revenue|pkr }}</div><div class="l">Monthly recurring revenue</div></div>
+  <div class="card stat"><div class="n">{{ stats.protected }}</div><div class="l">Backups stored off-site{% if stats.pending %} ({{ stats.pending }} pending){% endif %}</div></div>
+  <div class="card stat"><div class="n">{{ stats.running_jobs }}</div><div class="l">Provisioning jobs running</div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Services <a class="btn ghost small" style="float:right" href="{{ url_for('monitoring') }}">Details</a></h2>
+    <table>{% for s in services %}<tr><td>{{ s.name }}</td><td><span class="badge {{ s.status }}">{{ s.status }}</span></td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card"><h2>Server load</h2>
+    {% if latest %}
+    {% for label, key in (('CPU','cpu'),('Memory','ram'),('Disk','disk')) %}
+      {% set v = latest[key] %}
+      <div style="display:flex;justify-content:space-between"><span>{{ label }}</span><b>{{ '%.0f'|format(v) }}%</b></div>
+      <div class="meter"><i class="{{ 'vhi' if v>=90 else 'hi' if v>=75 }}" style="width:{{ v }}%"></i></div>
+    {% endfor %}
+    <svg class="spark" viewBox="0 0 240 48" preserveAspectRatio="none"><polyline points="{{ spark(hist|map(attribute='cpu')|list) }}"/></svg>
+    <div class="muted" style="font-size:12px">CPU, last {{ hist|length }} samples</div>
+    {% else %}<p class="muted">Collecting first samples...</p>{% endif %}
+  </div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Recent provisioning</h2>
+    <table>{% for j in jobs %}<tr><td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ j.domain }}</a></td><td><span class="badge {{ j.status }}">{{ j.status }}</span></td><td class="muted">{{ j.created_at }}</td></tr>
+    {% else %}<tr><td class="muted">No jobs yet. <a href="{{ url_for('provision') }}">Create the first account</a>.</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Recent incidents</h2>
+    <table>{% for i in incidents %}<tr><td>{{ i.service }}<div class="muted" style="font-size:12.5px">{{ i.created_at }}</div></td>
+      <td><span class="badge {{ 'resolved' if i.resolved_at else i.severity }}">{{ 'resolved' if i.resolved_at else 'open' }}</span></td><td class="muted">{{ i.action or i.message }}</td></tr>
+    {% else %}<tr><td class="muted">No incidents. Everything is healthy.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

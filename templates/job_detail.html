@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Job {{ job.id }}{% endblock %}{% block refresh %}{{ 2 if job.status in ('queued','running') else 0 }}{% endblock %}
+{% block content %}
+{% set done = steps|selectattr('status','equalto','done')|list|length %}
+<h1>{{ job.domain }} <span class="badge {{ job.status }}" style="vertical-align:middle">{{ job.status }}</span></h1>
+<p class="sub">Job #{{ job.id }} - started {{ job.created_at }}{% if job.finished_at %} - finished {{ job.finished_at }}{% endif %}</p>
+<div class="card">
+  <div class="progress"><i style="width:{{ (done/total*100)|round|int }}%"></i></div>
+  <div class="muted" style="font-size:13px">{{ done }} of {{ total }} steps complete</div>
+  <ul class="steps" style="margin-top:10px">
+  {% for s in steps %}<li><span class="dot {{ s.status }}">{{ '✓' if s.status=='done' else '✕' if s.status=='failed' else '…' }}</span>
+    <div><b>{{ s.label }}</b><div class="muted" style="font-size:13.5px">{{ s.detail or 'working...' }}</div></div></li>{% endfor %}
+  </ul>
+  {% if job.error %}<div class="flash error" style="margin-top:12px">Failed and rolled back: {{ job.error }}</div>{% endif %}
+  {% if job.status == 'completed' %}<p style="margin-bottom:0"><a class="btn" href="{{ url_for('account_detail', account_id=job.account_id) }}">Open account</a>
+    <a class="btn ghost" href="{{ url_for('emails') }}">View welcome email</a></p>{% endif %}
+</div>
+{% endblock %}

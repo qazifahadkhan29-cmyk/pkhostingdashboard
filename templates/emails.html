@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Email outbox{% endblock %}
+{% block content %}
+<h1>Email outbox</h1><p class="sub">Welcome emails and admin alerts sent by the system (stored here instead of a real SMTP server).</p>
+{% for e in emails %}<div class="card" style="margin-bottom:12px"><b>{{ e.subject }}</b><div class="muted" style="font-size:13px">To {{ e.to_addr }} - {{ e.created_at }}</div>
+<details><summary>Show message</summary><pre class="mail">{{ e.body }}</pre></details></div>
+{% else %}<div class="card muted">No emails yet.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}New account{% endblock %}
+{% block content %}
+<h1>Create hosting account</h1>
+<p class="sub">Zero-touch: submit once and the account is built, secured, backed up and emailed to the customer automatically.</p>
+<div class="grid g2">
+<form method="post" class="card">
+  <label>Customer name</label><input name="name" value="{{ form.get('name','') }}" placeholder="Ali Traders" required>
+  <label>Customer email</label><input name="email" type="email" value="{{ form.get('email','') }}" placeholder="ali@example.com" required>
+  <label>Domain</label><input name="domain" value="{{ form.get('domain','') }}" placeholder="alitraders.com.pk" required>
+  <label>Plan</label>
+  <div class="plans">
+  {% for p in plans %}<label class="plan"><input type="radio" name="plan_id" value="{{ p.id }}" {{ 'checked' if (form.get('plan_id')|string == p.id|string) or (not form.get('plan_id') and loop.index==1) }}>
+    <b>{{ p.name }}</b><div class="p">{{ p.price_pkr|pkr }}<span class="muted" style="font-size:12px;font-weight:400">/mo</span></div>
+    <div class="muted" style="font-size:13px">{{ (p.disk_mb/1024)|round|int }} GB disk<br>{{ p.bandwidth_gb }} GB bandwidth<br>{{ p.email_accounts }} mailboxes</div></label>{% endfor %}
+  </div>
+  <p style="margin-top:20px"><button class="btn">Provision now</button></p>
+</form>
+<div class="card"><h2>What happens automatically</h2>
+  <ol class="muted" style="line-height:1.9;padding-left:18px;margin:0">
+    <li>Capacity and plan limits checked</li><li>System user, folders and default site created</li><li>Database created</li>
+    <li>Web server vhost and DNS zone configured</li><li>SSL certificate issued</li><li>Welcome email with login details sent</li><li>First backup taken and copied off-site</li></ol>
+  <h2 style="margin-top:22px">Order via API</h2>
+<pre class="mail">curl -X POST {{ request.host_url }}api/provision \
+ -H "X-API-Key: &lt;your key&gt;" -H "Content-Type: application/json" \
+ -d '{"name":"Ali","email":"ali@x.com","domain":"ali.com.pk","plan_id":1}'</pre></div>
+</div>
+{% endblock %}
